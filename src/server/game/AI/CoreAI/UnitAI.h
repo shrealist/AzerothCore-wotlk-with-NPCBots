@@ -67,9 +67,9 @@ struct DefaultTargetSelector : public Acore::unary_function<Unit*, bool>
 
         if (m_playerOnly && (target->GetTypeId() != TYPEID_PLAYER))
             //npcbot: allow to target bots
-            //if (!(target->IsNPCBot()))
+            if (!(target->IsNPCBot()))
             //end npcbot
-            return false;
+				return false;
 
         if (m_dist > 0.0f && !me->IsWithinCombatRange(target, m_dist))
             return false;
