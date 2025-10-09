@@ -115,11 +115,11 @@ public:
         {
             BossAI::JustEngagedWith(who);
             me->SetInCombatWithZone();
-            events.ScheduleEvent(EVENT_MORTAL_WOUND, 10s);
+            events.ScheduleEvent(EVENT_MORTAL_WOUND, 20s);
             events.ScheduleEvent(EVENT_ENRAGE, 22s);
             events.ScheduleEvent(EVENT_DECIMATE, RAID_MODE(110000, 90000));
             events.ScheduleEvent(EVENT_BERSERK, 6min);
-            events.ScheduleEvent(EVENT_SUMMON_ZOMBIE, 10s);
+            events.ScheduleEvent(EVENT_SUMMON_ZOMBIE, 20s);
             events.ScheduleEvent(EVENT_CAN_EAT_ZOMBIE, 1s);
         }
 
