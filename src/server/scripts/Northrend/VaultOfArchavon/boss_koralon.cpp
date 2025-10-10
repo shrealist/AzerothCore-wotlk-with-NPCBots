@@ -25,38 +25,38 @@
 enum Events
 {
     // Koralon
-    EVENT_BURNING_BREATH            = 1,
-    EVENT_FLAME_CINDER              = 2,
-    EVENT_METEOR_FISTS              = 3,
+    EVENT_BURNING_BREATH = 1,
+    EVENT_FLAME_CINDER = 2,
+    EVENT_METEOR_FISTS = 3,
 };
 
 enum Spells
 {
-    SPELL_BURNING_FURY                          = 68168,
-    SPELL_BURNING_BREATH                        = 66665, // handled by spell_difficulty
+    SPELL_BURNING_FURY = 68168,
+    SPELL_BURNING_BREATH = 66665, // handled by spell_difficulty
 
-    SPELL_FLAMING_CINDER                        = 66681,
-    SPELL_FLAMING_CINDER_DUMMY                  = 66690,
-    SPELL_FLAMING_CINDER_MISSILE                = 66682, // trigger of missile handled by spell_difficulty
+    SPELL_FLAMING_CINDER = 66681,
+    SPELL_FLAMING_CINDER_DUMMY = 66690,
+    SPELL_FLAMING_CINDER_MISSILE = 66682, // trigger of missile handled by spell_difficulty
 
-    SPELL_METEOR_FISTS                          = 66725, // handled by spell_difficulty
-    SPELL_METEOR_FISTS_DAMAGE                   = 66765,
-    SPELL_FW_METEOR_FISTS_DAMAGE                = 66809
+    SPELL_METEOR_FISTS = 66725, // handled by spell_difficulty
+    SPELL_METEOR_FISTS_DAMAGE = 66765,
+    SPELL_FW_METEOR_FISTS_DAMAGE = 66809
 };
 
 class boss_koralon : public CreatureScript
 {
 public:
-    boss_koralon() : CreatureScript("boss_koralon") { }
+    boss_koralon() : CreatureScript("boss_koralon") {}
 
     struct boss_koralonAI : public ScriptedAI
     {
-        boss_koralonAI(Creature* creature) : ScriptedAI(creature)
+        boss_koralonAI(Creature *creature) : ScriptedAI(creature)
         {
             pInstance = me->GetInstanceScript();
         }
 
-        InstanceScript* pInstance;
+        InstanceScript *pInstance;
         EventMap events;
         uint32 rotateTimer;
 
@@ -68,7 +68,7 @@ public:
             {
                 if (pInstance->GetData(DATA_STONED))
                 {
-                    if (Aura* aur = me->AddAura(SPELL_STONED_AURA, me))
+                    if (Aura *aur = me->AddAura(SPELL_STONED_AURA, me))
                     {
                         aur->SetMaxDuration(60 * MINUTE * IN_MILLISECONDS);
                         aur->SetDuration(60 * MINUTE * IN_MILLISECONDS);
@@ -78,7 +78,7 @@ public:
             }
         }
 
-        void AttackStart(Unit* who) override
+        void AttackStart(Unit *who) override
         {
             if (me->HasAura(SPELL_STONED_AURA))
                 return;
@@ -86,7 +86,7 @@ public:
             ScriptedAI::AttackStart(who);
         }
 
-        void JustEngagedWith(Unit* /*who*/) override
+        void JustEngagedWith(Unit * /*who*/) override
         {
             me->CastSpell(me, SPELL_BURNING_FURY, true);
 
@@ -98,7 +98,7 @@ public:
                 pInstance->SetData(EVENT_KORALON, IN_PROGRESS);
         }
 
-        void JustDied(Unit* /*killer*/) override
+        void JustDied(Unit * /*killer*/) override
         {
             if (pInstance)
                 pInstance->SetData(EVENT_KORALON, DONE);
@@ -138,28 +138,28 @@ public:
 
             switch (events.ExecuteEvent())
             {
-                case EVENT_BURNING_BREATH:
-                    rotateTimer = 1500;
-                    me->CastSpell(me, SPELL_BURNING_BREATH, false);
-                    events.Repeat(45s);
-                    break;
-                case EVENT_METEOR_FISTS:
-                    me->CastSpell(me, SPELL_METEOR_FISTS, true);
-                    events.Repeat(45s);
-                    break;
-                case EVENT_FLAME_CINDER:
-                    me->CastSpell(me, SPELL_FLAMING_CINDER, true);
-                    events.Repeat(30s);
-                    break;
-                default:
-                    break;
+            case EVENT_BURNING_BREATH:
+                rotateTimer = 1500;
+                me->CastSpell(me, SPELL_BURNING_BREATH, false);
+                events.Repeat(90s);
+                break;
+            case EVENT_METEOR_FISTS:
+                me->CastSpell(me, SPELL_METEOR_FISTS, true);
+                events.Repeat(90s);
+                break;
+            case EVENT_FLAME_CINDER:
+                me->CastSpell(me, SPELL_FLAMING_CINDER, true);
+                events.Repeat(60s);
+                break;
+            default:
+                break;
             }
 
             DoMeleeAttackIfReady();
         }
     };
 
-    CreatureAI* GetAI(Creature* creature) const override
+    CreatureAI *GetAI(Creature *creature) const override
     {
         return GetVaultOfArchavonAI<boss_koralonAI>(creature);
     }
@@ -168,7 +168,7 @@ public:
 class spell_voa_flaming_cinder : public SpellScriptLoader
 {
 public:
-    spell_voa_flaming_cinder() : SpellScriptLoader("spell_voa_flaming_cinder") { }
+    spell_voa_flaming_cinder() : SpellScriptLoader("spell_voa_flaming_cinder") {}
 
     class spell_voa_flaming_cinder_SpellScript : public SpellScript
     {
@@ -176,7 +176,7 @@ public:
 
         void HandleDummy(SpellEffIndex /*effIndex*/)
         {
-            if (Unit* target = GetHitUnit())
+            if (Unit *target = GetHitUnit())
                 GetCaster()->CastSpell(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), SPELL_FLAMING_CINDER_MISSILE, true);
         }
 
@@ -186,7 +186,7 @@ public:
         }
     };
 
-    SpellScript* GetSpellScript() const override
+    SpellScript *GetSpellScript() const override
     {
         return new spell_voa_flaming_cinder_SpellScript();
     }
@@ -195,18 +195,18 @@ public:
 class spell_koralon_meteor_fists : public SpellScriptLoader
 {
 public:
-    spell_koralon_meteor_fists() : SpellScriptLoader("spell_koralon_meteor_fists") { }
+    spell_koralon_meteor_fists() : SpellScriptLoader("spell_koralon_meteor_fists") {}
 
     class spell_koralon_meteor_fists_AuraScript : public AuraScript
     {
         PrepareAuraScript(spell_koralon_meteor_fists_AuraScript);
 
-        bool Validate(SpellInfo const* /*spellInfo*/) override
+        bool Validate(SpellInfo const * /*spellInfo*/) override
         {
-            return ValidateSpellInfo({ SPELL_METEOR_FISTS_DAMAGE });
+            return ValidateSpellInfo({SPELL_METEOR_FISTS_DAMAGE});
         }
 
-        void TriggerFists(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+        void TriggerFists(AuraEffect const *aurEff, ProcEventInfo &eventInfo)
         {
             PreventDefaultAction();
             GetTarget()->CastSpell(eventInfo.GetProcTarget(), SPELL_METEOR_FISTS_DAMAGE, true, nullptr, aurEff);
@@ -218,7 +218,7 @@ public:
         }
     };
 
-    AuraScript* GetAuraScript() const override
+    AuraScript *GetAuraScript() const override
     {
         return new spell_koralon_meteor_fists_AuraScript();
     }
@@ -227,18 +227,18 @@ public:
 class spell_flame_warder_meteor_fists : public SpellScriptLoader
 {
 public:
-    spell_flame_warder_meteor_fists() : SpellScriptLoader("spell_flame_warder_meteor_fists") { }
+    spell_flame_warder_meteor_fists() : SpellScriptLoader("spell_flame_warder_meteor_fists") {}
 
     class spell_flame_warder_meteor_fists_AuraScript : public AuraScript
     {
         PrepareAuraScript(spell_flame_warder_meteor_fists_AuraScript);
 
-        bool Validate(SpellInfo const* /*spellInfo*/) override
+        bool Validate(SpellInfo const * /*spellInfo*/) override
         {
-            return ValidateSpellInfo({ SPELL_FW_METEOR_FISTS_DAMAGE });
+            return ValidateSpellInfo({SPELL_FW_METEOR_FISTS_DAMAGE});
         }
 
-        void TriggerFists(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+        void TriggerFists(AuraEffect const *aurEff, ProcEventInfo &eventInfo)
         {
             PreventDefaultAction();
             GetTarget()->CastSpell(eventInfo.GetProcTarget(), SPELL_FW_METEOR_FISTS_DAMAGE, true, nullptr, aurEff);
@@ -250,7 +250,7 @@ public:
         }
     };
 
-    AuraScript* GetAuraScript() const override
+    AuraScript *GetAuraScript() const override
     {
         return new spell_flame_warder_meteor_fists_AuraScript();
     }
@@ -263,4 +263,3 @@ void AddSC_boss_koralon()
     new spell_koralon_meteor_fists();
     new spell_flame_warder_meteor_fists();
 }
-

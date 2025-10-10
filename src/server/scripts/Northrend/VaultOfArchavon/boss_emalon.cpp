@@ -24,43 +24,42 @@
 
 enum Spells
 {
-    SPELL_OVERCHARGED               = 64217,
-    SPELL_OVERCHARGED_BLAST         = 64219,
-    SPELL_OVERCHARGE                = 64218,
-    SPELL_BERSERK                   = 26662,
+    SPELL_OVERCHARGED = 64217,
+    SPELL_OVERCHARGED_BLAST = 64219,
+    SPELL_OVERCHARGE = 64218,
+    SPELL_BERSERK = 26662,
 
-    SPELL_CHAIN_LIGHTNING_10        = 64213,
-    SPELL_CHAIN_LIGHTNING_25        = 64215,
-    SPELL_LIGHTNING_NOVA_10         = 64216,
-    SPELL_LIGHTNING_NOVA_25         = 65279,
+    SPELL_CHAIN_LIGHTNING_10 = 64213,
+    SPELL_CHAIN_LIGHTNING_25 = 64215,
+    SPELL_LIGHTNING_NOVA_10 = 64216,
+    SPELL_LIGHTNING_NOVA_25 = 65279,
 };
 
 enum Events
 {
-    EVENT_CHAIN_LIGHTNING           = 1,
-    EVENT_LIGHTNING_NOVA            = 2,
-    EVENT_OVERCHARGE                = 3,
-    EVENT_BERSERK                   = 4,
-    EVENT_SUMMON_NEXT_MINION        = 5,
+    EVENT_CHAIN_LIGHTNING = 1,
+    EVENT_LIGHTNING_NOVA = 2,
+    EVENT_OVERCHARGE = 3,
+    EVENT_BERSERK = 4,
+    EVENT_SUMMON_NEXT_MINION = 5,
 };
 
 enum Misc
 {
-    EMOTE_OVERCHARGE                = 0,
-    EMOTE_MINION_RESPAWN            = 1,
-    EMOTE_BERSERK                   = 2,
+    EMOTE_OVERCHARGE = 0,
+    EMOTE_MINION_RESPAWN = 1,
+    EMOTE_BERSERK = 2,
 
-    NPC_TEMPEST_MINION              = 33998,
-    MAX_TEMPEST_MINIONS             = 4,
+    NPC_TEMPEST_MINION = 33998,
+    MAX_TEMPEST_MINIONS = 4,
 };
 
 struct Position TempestMinions[MAX_TEMPEST_MINIONS] =
-{
-    {-203.980103f, -281.287720f, 91.650223f, 1.598807f},
-    {-233.489410f, -281.139282f, 91.652412f, 1.598807f},
-    {-233.267578f, -297.104645f, 91.681915f, 1.598807f},
-    {-203.842529f, -297.097015f, 91.745163f, 1.598807f}
-};
+    {
+        {-203.980103f, -281.287720f, 91.650223f, 1.598807f},
+        {-233.489410f, -281.139282f, 91.652412f, 1.598807f},
+        {-233.267578f, -297.104645f, 91.681915f, 1.598807f},
+        {-203.842529f, -297.097015f, 91.745163f, 1.598807f}};
 
 /*######
 ##  Emalon the Storm Watcher
@@ -68,16 +67,16 @@ struct Position TempestMinions[MAX_TEMPEST_MINIONS] =
 class boss_emalon : public CreatureScript
 {
 public:
-    boss_emalon() : CreatureScript("boss_emalon") { }
+    boss_emalon() : CreatureScript("boss_emalon") {}
 
     struct boss_emalonAI : public ScriptedAI
     {
-        boss_emalonAI(Creature* creature) : ScriptedAI(creature), summons(me)
+        boss_emalonAI(Creature *creature) : ScriptedAI(creature), summons(me)
         {
             pInstance = me->GetInstanceScript();
         }
 
-        InstanceScript* pInstance;
+        InstanceScript *pInstance;
         EventMap events;
         SummonList summons;
 
@@ -97,7 +96,7 @@ public:
             {
                 if (pInstance->GetData(DATA_STONED))
                 {
-                    if (Aura* aur = me->AddAura(SPELL_STONED_AURA, me))
+                    if (Aura *aur = me->AddAura(SPELL_STONED_AURA, me))
                     {
                         aur->SetMaxDuration(60 * MINUTE * IN_MILLISECONDS);
                         aur->SetDuration(60 * MINUTE * IN_MILLISECONDS);
@@ -107,7 +106,7 @@ public:
             }
         }
 
-        void AttackStart(Unit* who) override
+        void AttackStart(Unit *who) override
         {
             if (me->HasAura(SPELL_STONED_AURA))
                 return;
@@ -115,25 +114,25 @@ public:
             ScriptedAI::AttackStart(who);
         }
 
-        void JustSummoned(Creature* summon) override
+        void JustSummoned(Creature *summon) override
         {
             summons.Summon(summon);
         }
 
-        void SummonedCreatureDies(Creature* cr, Unit*) override
+        void SummonedCreatureDies(Creature *cr, Unit *) override
         {
             summons.Despawn(cr);
             events.ScheduleEvent(EVENT_SUMMON_NEXT_MINION, 4s);
         }
 
-        void SpellHitTarget(Unit* target, SpellInfo const* spellInfo) override
+        void SpellHitTarget(Unit *target, SpellInfo const *spellInfo) override
         {
             // restore minions health
-            if (spellInfo->Id == SPELL_OVERCHARGE)
-                target->SetFullHealth();
+            // if (spellInfo->Id == SPELL_OVERCHARGE)
+            //     target->SetFullHealth();
         }
 
-        void JustEngagedWith(Unit*  /*who*/) override
+        void JustEngagedWith(Unit * /*who*/) override
         {
             events.Reset();
             if (summons.size() < 4)
@@ -150,7 +149,7 @@ public:
                 pInstance->SetData(EVENT_EMALON, IN_PROGRESS);
         }
 
-        void JustDied(Unit* /*killer*/) override
+        void JustDied(Unit * /*killer*/) override
         {
             summons.DespawnAll();
             events.Reset();
@@ -169,37 +168,37 @@ public:
 
             switch (events.ExecuteEvent())
             {
-                case EVENT_CHAIN_LIGHTNING:
-                    if (Unit* target = SelectTarget(SelectTargetMethod::Random, 0))
-                        me->CastSpell(target, RAID_MODE(SPELL_CHAIN_LIGHTNING_10, SPELL_CHAIN_LIGHTNING_25), false);
-                    events.Repeat(25s);
-                    break;
-                case EVENT_LIGHTNING_NOVA:
-                    me->CastSpell(me, RAID_MODE(SPELL_LIGHTNING_NOVA_10, SPELL_LIGHTNING_NOVA_25), false);
-                    events.Repeat(40s);
-                    break;
-                case EVENT_OVERCHARGE:
-                    if (!summons.empty())
-                        me->CastCustomSpell(SPELL_OVERCHARGE, SPELLVALUE_MAX_TARGETS, 1, me, true);
-                    Talk(EMOTE_OVERCHARGE);
-                    events.Repeat(40s);
-                    break;
-                case EVENT_BERSERK:
-                    me->CastSpell(me, SPELL_BERSERK, true);
-                    Talk(EMOTE_BERSERK);
-                    break;
-                case EVENT_SUMMON_NEXT_MINION:
-                    me->SummonCreature(NPC_TEMPEST_MINION, TempestMinions[urand(0, 3)], TEMPSUMMON_CORPSE_DESPAWN, 0);
-                    break;
-                default:
-                    break;
+            case EVENT_CHAIN_LIGHTNING:
+                if (Unit *target = SelectTarget(SelectTargetMethod::Random, 0))
+                    me->CastSpell(target, RAID_MODE(SPELL_CHAIN_LIGHTNING_10, SPELL_CHAIN_LIGHTNING_25), false);
+                events.Repeat(25s);
+                break;
+            case EVENT_LIGHTNING_NOVA:
+                me->CastSpell(me, RAID_MODE(SPELL_LIGHTNING_NOVA_10, SPELL_LIGHTNING_NOVA_25), false);
+                events.Repeat(40s);
+                break;
+            case EVENT_OVERCHARGE:
+                if (!summons.empty())
+                    me->CastCustomSpell(SPELL_OVERCHARGE, SPELLVALUE_MAX_TARGETS, 1, me, true);
+                Talk(EMOTE_OVERCHARGE);
+                events.Repeat(40s);
+                break;
+            case EVENT_BERSERK:
+                me->CastSpell(me, SPELL_BERSERK, true);
+                Talk(EMOTE_BERSERK);
+                break;
+            case EVENT_SUMMON_NEXT_MINION:
+                me->SummonCreature(NPC_TEMPEST_MINION, TempestMinions[urand(0, 3)], TEMPSUMMON_CORPSE_DESPAWN, 0);
+                break;
+            default:
+                break;
             }
 
             DoMeleeAttackIfReady();
         }
     };
 
-    CreatureAI* GetAI(Creature* creature) const override
+    CreatureAI *GetAI(Creature *creature) const override
     {
         return GetVaultOfArchavonAI<boss_emalonAI>(creature);
     }
@@ -208,16 +207,16 @@ public:
 class spell_voa_overcharge : public SpellScriptLoader
 {
 public:
-    spell_voa_overcharge() : SpellScriptLoader("spell_voa_overcharge") { }
+    spell_voa_overcharge() : SpellScriptLoader("spell_voa_overcharge") {}
 
     class spell_voa_overcharge_AuraScript : public AuraScript
     {
         PrepareAuraScript(spell_voa_overcharge_AuraScript);
 
-        void HandlePeriodicDummy(AuraEffect const*  /*aurEff*/)
+        void HandlePeriodicDummy(AuraEffect const * /*aurEff*/)
         {
-            Unit* target = GetTarget();
-            if (target->GetTypeId() == TYPEID_UNIT && GetAura()->GetStackAmount() >= 10)
+            Unit *target = GetTarget();
+            if (target->GetTypeId() == TYPEID_UNIT && GetAura()->GetStackAmount() >= 30)
             {
                 target->CastSpell(target, SPELL_OVERCHARGED_BLAST, true);
                 Unit::Kill(target, target, false);
@@ -232,7 +231,7 @@ public:
         }
     };
 
-    AuraScript* GetAuraScript() const override
+    AuraScript *GetAuraScript() const override
     {
         return new spell_voa_overcharge_AuraScript();
     }
@@ -241,7 +240,7 @@ public:
 class spell_voa_lightning_nova : public SpellScriptLoader
 {
 public:
-    spell_voa_lightning_nova() : SpellScriptLoader("spell_voa_lightning_nova") { }
+    spell_voa_lightning_nova() : SpellScriptLoader("spell_voa_lightning_nova") {}
 
     class spell_voa_lightning_nova_SpellScript : public SpellScript
     {
@@ -250,7 +249,7 @@ public:
         void HandleOnHit()
         {
             int32 damage = 0;
-            if (Unit* target = GetHitUnit())
+            if (Unit *target = GetHitUnit())
             {
                 float dist = target->GetDistance(GetCaster());
                 damage = int32(GetHitDamage() * (70.0f - std::min(70.0f, dist)) / 70.0f);
@@ -265,7 +264,7 @@ public:
         }
     };
 
-    SpellScript* GetSpellScript() const override
+    SpellScript *GetSpellScript() const override
     {
         return new spell_voa_lightning_nova_SpellScript();
     }
@@ -278,4 +277,3 @@ void AddSC_boss_emalon()
     new spell_voa_overcharge();
     new spell_voa_lightning_nova();
 }
-
